@@ -1,59 +1,17 @@
-import json, math, os, statistics
-
-
-def slope(y):
-    n = len(y)
-    m = (n - 1) / 2
-    a = sum(y) / n
-    return sum((i - m) * (v - a) for i, v in enumerate(y)) / sum((i - m) ** 2 for i in range(n))
-
-
-def drift(games):
-    xs = []
-    for g in games:
-        dv = g["daily_visits"]
-        a, b = sum(dv[:7]), sum(dv[7:])
-        if g["visits"] >= 25000 and g["days_since_release"] > 30 and a > 0 and b > 0:
-            xs.append(math.log(b / a))
-    return statistics.median(xs) if xs else 0.0
-
-
-def rank(g, dr):
-    dv = g["daily_visits"]
-    h = min(g["days_since_release"], 14)
-    act = dv[-h:]
-    jump = max([act[t] / act[t - 1] for t in range(1, len(act)) if act[t - 1] > 0] or [1])
-    la = h <= 4
-    if jump >= 3 and not la:
-        return -1e9
-    nl = 1 - la
-    L = sum(act[-3:]) / len(act[-3:])
-    lL = math.log(max(L, 1))
-    lg = [math.log(v + 1) for v in act]
-    n = len(lg)
-    g7 = slope(lg[-7:]) if n >= 3 else 0.0
-    g14 = slope(lg) if n >= 3 else 0.0
-    end = sum(lg) / n + g14 * (n - 1) / 2 if n >= 3 else math.log(L + 1)
-    ln = math.log(100000 - g["visits"])
-    q = math.log(max(g["favorites"] / max(1, g["visits"]) * g["avg_session_min"], 1e-4))
-    return (-5.7 * lL + 7.2 * end - 5.7 * ln + 9.3 * g7 * nl + 15 * g14 * nl + 0.59 * q + 1.4 * la
-            - 0.51 * la * (lL - ln) + 4.3 * dr * la + 0.16 * h * nl)
-
-
-def answer(snap):
-    games = snap["games"]
-    dr = drift(games)
-    if dr < -0.12:
-        return []
-    k = 10 if dr > 0.1 else 2 if dr < -0.01 else 6
-    el = [g for g in games if g["visits"] < 25000]
-    zs = sorted(((-rank(g, dr), i) for i, g in enumerate(el)))
-    return [el[i]["id"] for _, i in zs[:k]]
-
-
-for f in sorted(os.listdir("/input")):
-    if f.endswith(".in"):
-        with open("/input/" + f, encoding="utf-8") as fh:
-            snap = json.load(fh)
-        with open("/output/" + f[:-3] + ".out", "w") as fh:
-            json.dump(answer(snap), fh)
+import json,os,statistics as S
+from math import log as l
+def s(y):n=len(y);m=n/2-.5;return sum((i-m)*v for i,v in enumerate(y))/(n*n*n-n)*12
+for f in os.listdir('/input'):
+ G=json.load(open('/input/'+f,'rb'))['games'];D=[];E=[]
+ for i,g in enumerate(G):
+  V=g['visits'];v=g['daily_visits'];d=g['days_since_release'];a=sum(v[:7]);b=sum(v[7:])
+  if V>24999:
+   if d>30and a*b:D+=[l(b/a)]
+   continue
+  h=min(d,14);v=v[-h:];A=h<5
+  if A or max([y/x for x,y in zip(v,v[1:])if x]+[1])<3:
+   L=sum(v[-3:])/len(v[-3:]);y=[l(x+1)for x in v];n=len(y);c=l(max(L,1));u=l(1e5-V);t=s(y)if n>2else 0
+   e=sum(y)/n+t*(n-1)/2if n>2else l(L+1);q=l(max(g['favorites']/max(1,V)*g['avg_session_min'],1e-4))
+   E+=[(7.2*e-5.7*(c+u)+.59*q+(1.4-.51*(c-u)if A else 9.3*s(y[-7:])+15*t+.16*h),A,i)]
+ r=S.median(D or[0]);E.sort(key=lambda x:-x[0]-4.3*r*x[1])
+ json.dump([G[x[2]]['id']for x in E[:(r>=-.12)*(10if r>.1else 2if r<-.01else 6)]],open('/output/'+f[:-3]+'.out','w'))
