@@ -1,7 +1,5 @@
 import json, math, os, statistics
 
-W = [2.697, 1.088, 21.77, 27.0, 1.215, 0.8504, 4.929, 0.1946, -0.1557, 5.186, 5.76]
-
 
 def slope(y):
     n = len(y)
@@ -20,38 +18,41 @@ def drift(games):
     return statistics.median(xs) if xs else 0.0
 
 
-def prob(g, dr):
+def rank(g, dr):
     dv = g["daily_visits"]
     h = min(g["days_since_release"], 14)
     act = dv[-h:]
     jump = max([act[t] / act[t - 1] for t in range(1, len(act)) if act[t - 1] > 0] or [1])
-    la = 1.0 if h <= 4 else 0.0
+    la = h <= 4
     if jump >= 3 and not la:
-        return 0.0
+        return -99.0
     nl = 1 - la
     L = sum(act[-3:]) / len(act[-3:])
     lg = [math.log(v + 1) for v in act]
-    g7 = slope(lg[-7:]) if len(lg) >= 3 else 0.0
-    g14 = slope(lg) if len(lg) >= 3 else 0.0
-    g7 = max(-0.3, min(0.6, g7)) * nl
-    g14 = max(-0.3, min(0.6, g14)) * nl
-    x1 = math.log(max(L, 1)) - math.log(100000 - g["visits"])
+    n = len(lg)
+    g7 = slope(lg[-7:]) if n >= 3 else 0.0
+    g14 = slope(lg) if n >= 3 else 0.0
+    end = sum(lg) / n + g14 * (n - 1) / 2 if n >= 3 else math.log(L + 1)
+    ln = math.log(100000 - g["visits"])
+    x1 = math.log(max(L, 1)) - ln
+    x2 = end - ln
+    c7 = max(-0.3, min(0.6, g7)) * nl
+    c14 = max(-0.3, min(0.6, g14)) * nl
     lf = math.log(max(g["favorites"] / max(1, g["visits"]), 1e-3))
     ls = math.log(max(g["avg_session_min"], 0.5))
-    x = [1, x1, g7, g14, lf, ls, dr, la, la * x1, dr * la, x1 * g7]
-    z = sum(a * b for a, b in zip(W, x))
-    return 1 / (1 + math.exp(-max(-30, min(30, z))))
+    return (-5.8 * x1 + 7.3 * x2 + 21 * c7 + 14 * c14 + 0.56 * lf + 0.61 * ls + 2 * la
+            - 0.44 * la * x1 + 4 * dr * la + 2 * x1 * c7 + 3.1 * h / 14 * nl)
 
 
 def answer(snap):
     games = snap["games"]
     dr = drift(games)
-    if dr < -0.11:
+    if dr < -0.115:
         return []
-    k = 10 if dr > 0.1 else 2 if dr < -0.01 else 5
+    k = 10 if dr > 0.1 else 2 if dr < -0.01 else 6
     el = [g for g in games if g["visits"] < 25000]
-    ps = sorted(((-prob(g, dr), i, g["id"]) for i, g in enumerate(el)))
-    return [t[2] for t in ps[:k] if t[0] < 0]
+    zs = sorted(((-rank(g, dr), i) for i, g in enumerate(el)))
+    return [el[i]["id"] for _, i in zs[:k]]
 
 
 for f in sorted(os.listdir("/input")):
