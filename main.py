@@ -1,7 +1,7 @@
 import json,math,os
 from statistics import*
 l=math.log
-s=lambda y:linear_regression(range(len(y)),y)[0]
+s=lambda y:linear_regression(range(len(y)),y)
 for f in os.listdir('/input'):
  q=json.load(open('/input/'+f))['games'];D=[];E=[]
  for i,*_,V,F,S,d,w in map(dict.values,q):
@@ -9,8 +9,7 @@ for f in os.listdir('/input'):
   if V<25e3:
    v=w[-d:];h=len(v);A=d<5
    if A or all(x<1or y<3*x for x,y in zip(v,v[1:])):
-    m=mean(v[-3:]);y=[l(x+1)for x in v];c=l(max(m,1));u=l(1e5-V);t=h>2and s(y)
-    e=h>2and sum(y)/h+t*(h-1)/2or l(m+1)
-    E+=[(7.2*e-5.7*(c+u)+.59*l(max(F/max(1,V)*S,1e-4))+(1.4-.51*(c-u)if A else 9.3*s(y[-7:])+15*t+.16*h),A,i)]
+    m=mean(v[-3:]);y=[l(x+1)for x in v];c=l(max(m,1));u=l(1e5-V);t,o=h>2and s(y)or(0,l(m+1))
+    E+=[(7.2*(o+t*(h-1))-5.7*(c+u)+.59*l(max(F/max(1,V)*S,1e-4))+(1.4-.51*(c-u)if A else 9.3*s(y[-7:])[0]+15*t+.16*h),A,i)]
   elif d>30and a*b:D+=[l(b/a)]
  r=median(D or[0]);json.dump([x[2]for x in sorted(E,key=lambda x:-x[0]-4.3*r*x[1])[:(r>=-.12)*[2,6,10][(r>=-.01)+(r>.1)]]],open('/output/'+f[:-2]+'out','w'))
