@@ -7,9 +7,9 @@ for f in os.listdir('/input'):
  for i,*_,V,F,S,d,w in map(dict.values,q):
   a=sum(w[:7]);b=sum(w[7:])
   if V<25e3:
-   h=min(d,14);v=w[-h:];A=h<5
+   v=w[-d:];h=len(v);A=d<5
    if A or all(x<1or y<3*x for x,y in zip(v,v[1:])):
-    m=sum(v[-3:])/min(h,3);y=[l(x+1)for x in v];c=l(max(m,1));u=l(1e5-V);t=h>2and s(y)
+    m=mean(v[-3:]);y=[l(x+1)for x in v];c=l(max(m,1));u=l(1e5-V);t=h>2and s(y)
     e=h>2and sum(y)/h+t*(h-1)/2or l(m+1)
     E+=[(7.2*e-5.7*(c+u)+.59*l(max(F/max(1,V)*S,1e-4))+(1.4-.51*(c-u)if A else 9.3*s(y[-7:])+15*t+.16*h),A,i)]
   elif d>30and a*b:D+=[l(b/a)]
