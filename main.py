@@ -43,7 +43,7 @@ def rank(g, dr):
 def answer(snap):
     games = snap["games"]
     dr = drift(games)
-    if dr < -0.115:
+    if dr < -0.12:
         return []
     k = 10 if dr > 0.1 else 2 if dr < -0.01 else 6
     el = [g for g in games if g["visits"] < 25000]
