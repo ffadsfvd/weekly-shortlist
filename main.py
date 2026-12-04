@@ -25,23 +25,19 @@ def rank(g, dr):
     jump = max([act[t] / act[t - 1] for t in range(1, len(act)) if act[t - 1] > 0] or [1])
     la = h <= 4
     if jump >= 3 and not la:
-        return -99.0
+        return -1e9
     nl = 1 - la
     L = sum(act[-3:]) / len(act[-3:])
+    lL = math.log(max(L, 1))
     lg = [math.log(v + 1) for v in act]
     n = len(lg)
     g7 = slope(lg[-7:]) if n >= 3 else 0.0
     g14 = slope(lg) if n >= 3 else 0.0
     end = sum(lg) / n + g14 * (n - 1) / 2 if n >= 3 else math.log(L + 1)
     ln = math.log(100000 - g["visits"])
-    x1 = math.log(max(L, 1)) - ln
-    x2 = end - ln
-    c7 = max(-0.3, min(0.6, g7)) * nl
-    c14 = max(-0.3, min(0.6, g14)) * nl
-    lf = math.log(max(g["favorites"] / max(1, g["visits"]), 1e-3))
-    ls = math.log(max(g["avg_session_min"], 0.5))
-    return (-5.8 * x1 + 7.3 * x2 + 21 * c7 + 14 * c14 + 0.56 * lf + 0.61 * ls + 2 * la
-            - 0.44 * la * x1 + 4 * dr * la + 2 * x1 * c7 + 3.1 * h / 14 * nl)
+    q = math.log(max(g["favorites"] / max(1, g["visits"]) * g["avg_session_min"], 1e-4))
+    return (-5.7 * lL + 7.2 * end - 5.7 * ln + 9.3 * g7 * nl + 15 * g14 * nl + 0.59 * q + 1.4 * la
+            - 0.51 * la * (lL - ln) + 4.3 * dr * la + 0.16 * h * nl)
 
 
 def answer(snap):
