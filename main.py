@@ -8,5 +8,5 @@ for f in os.listdir('/input'):
   v=w[-d:];h=len(v)
   if V<25e3and(d<5or all(x<1or y<3*x for x,y in zip(v,v[1:]))):
    y=[l(x+1)for x in v];m=mean(v[-3:]);c=l(max(m,1));u=l(1e5-V);t,o=h>2and linear_regression(range(h),y)or(0,l(m+1))
-   E+=[(5.7*(c+u)-7.2*(o+t*(h-1))-.59*l(max(F/max(1,V)*S,1e-4))-(1.4-.51*(c-u)+4.3*r if d<5else 9.3*linear_regression(range(min(h,7)),y[-7:])[0]+15*t+.16*h),i)]
+   E+=[(5.7*(c+u)-7.2*(o+t*(h-1))-.59*l(max(F/max(1,V)*S,1e-4))-(1.4-.51*(c-u)+4.3*r if d<5else 9.3*linear_regression(range(len(y[-7:])),y[-7:])[0]+15*t+.16*h),i)]
  json.dump([i for _,i in sorted(E)[:(r>=-.12)*[2,6,10][(r>=-.01)+(r>.1)]]],open('/output/'+f[:-2]+'out','w'))
